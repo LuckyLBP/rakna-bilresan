@@ -661,18 +661,12 @@ main {
 .map-attribution a { color: var(--gray-600); text-decoration: none; }
 
 .map-nav-btns {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .map-nav-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    padding: 0.75rem;
-    background: var(--white);
-    border-top: 1px solid var(--gray-100);
-  }
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0.75rem;
+  background: var(--white);
+  border-top: 1px solid var(--gray-100);
 }
 
 .map-nav-btn {
@@ -680,10 +674,11 @@ main {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.6rem 0.5rem;
+  padding: 0.6rem 0.35rem;
   border-radius: var(--r-sm);
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
   font-weight: 600;
   text-decoration: none;
   transition: opacity .15s, transform .1s;
@@ -701,6 +696,22 @@ main {
   background: #f8f8f8;
   color: #1c1c1e;
   border: 1px solid #e0e0e0;
+}
+
+.map-nav-waze {
+  background: #f8f8f8;
+  color: #1c1c1e;
+  border: 1px solid #e0e0e0;
+}
+
+.map-nav-btn:hover { background: var(--white); border-color: var(--gray-400); }
+
+.map-canvas { position: relative; }
+.map-nav-btn svg { flex-shrink: 0; }
+
+/* Phones: three labels only fit on one line without the icons */
+@media (max-width: 480px) {
+  .map-nav-btn svg { display: none; }
 }
 
 /* ─── RESULTS ─────────────────────────────────────────── */

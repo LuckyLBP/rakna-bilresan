@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import { searchPlaces } from '../lib/places'
+import { searchPlaces, searchPlacesFast, mergePlaces } from '../lib/places'
 
 export default function AutocompleteInput({ id, label, placeholder, value, onChange, onSelect, pinType }) {
   const [suggestions, setSuggestions] = useState([])
@@ -7,7 +7,8 @@ export default function AutocompleteInput({ id, label, placeholder, value, onCha
   const [hiIdx, setHiIdx]             = useState(-1)
   const [busy, setBusy]               = useState(false)
   const [empty, setEmpty]             = useState(false)
-  const timerRef = useRef(null)
+  const timerRef = useRef(null)     // fast service
+  const slowTimerRef = useRef(null) // Photon: waits for a longer pause so it isn't hit on every keystroke
   const abortRef = useRef(null)
   const wrapRef  = useRef(null)
 
@@ -18,32 +19,46 @@ export default function AutocompleteInput({ id, label, placeholder, value, onCha
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const handleChange = useCallback(async e => {
+  const handleChange = useCallback(e => {
     const val = e.target.value
     onChange(val)
     clearTimeout(timerRef.current)
+    clearTimeout(slowTimerRef.current)
     abortRef.current?.abort()
     setEmpty(false)
+    setHiIdx(-1)
     if (val.trim().length < 2) { setSuggestions([]); setOpen(false); setBusy(false); return }
     setBusy(true)
-    timerRef.current = setTimeout(async () => {
-      const ctrl = new AbortController()
-      abortRef.current = ctrl
-      try {
-        const data = await searchPlaces(val, 5, ctrl.signal)
-        setSuggestions(data ?? [])
-        setHiIdx(-1)
-        setEmpty((data?.length ?? 0) === 0)
-        setOpen(true)
-        setBusy(false)
-      } catch (err) {
-        // Aborted = a newer request took over; leave its state alone
-        if (err.name !== 'AbortError') { setOpen(false); setBusy(false) }
-      }
-    }, 280)
+
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
+    let pending = 2
+    let found = []
+    // Show whatever has arrived as soon as it arrives; "no results" only once both are done
+    const finish = () => {
+      if (ctrl.signal.aborted || --pending > 0) return
+      setBusy(false)
+      if (!found.length) { setSuggestions([]); setEmpty(true); setOpen(true) }
+    }
+    const accept = items => {
+      if (ctrl.signal.aborted) return
+      found = mergePlaces(found, items)
+      if (found.length) { setSuggestions(found); setEmpty(false); setOpen(true) }
+    }
+    const run = (search, delay, ref) => {
+      ref.current = setTimeout(() => {
+        search(val, ctrl.signal).then(accept, () => {}).finally(finish)
+      }, delay)
+    }
+    run(searchPlacesFast, 120, timerRef)
+    run((q, signal) => searchPlaces(q, 5, signal), 400, slowTimerRef)
   }, [onChange])
 
   const pickItem = useCallback(item => {
+    // Photon can still be in flight (4-6 s): don't let its late answer reopen the list
+    clearTimeout(timerRef.current)
+    clearTimeout(slowTimerRef.current)
+    abortRef.current?.abort()
     const name = item.display_name.split(',').slice(0, 2).join(',').trim()
     onChange(name)
     onSelect({ lat: +item.lat, lon: +item.lon })
@@ -62,6 +77,7 @@ export default function AutocompleteInput({ id, label, placeholder, value, onCha
 
   const handleClear = () => {
     clearTimeout(timerRef.current)
+    clearTimeout(slowTimerRef.current)
     abortRef.current?.abort()
     setBusy(false)
     onChange('')

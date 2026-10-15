@@ -24,7 +24,7 @@ export default function Footer() {
           </svg>
         </a>
         <div>
-          Rutter: <strong>OSRM</strong> · Karta: <strong>OpenFreeMap</strong> · Sök: <strong>Photon</strong>.
+          Rutter: <strong>OSRM</strong> · Karta: <strong>OpenFreeMap</strong> · Sök: <strong>Open-Meteo</strong> &amp; <strong>Photon</strong>.
           Restider och förbrukning är uppskattningar.
         </div>
       </div>

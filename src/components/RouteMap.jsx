@@ -89,9 +89,13 @@ export default function RouteMap({ startCoords, endCoords, geometry, status }) {
 
   const googleUrl = `https://www.google.com/maps/dir/?api=1&origin=${startCoords.lat},${startCoords.lon}&destination=${endCoords.lat},${endCoords.lon}&travelmode=driving`
   const appleUrl  = `https://maps.apple.com/?saddr=${startCoords.lat},${startCoords.lon}&daddr=${endCoords.lat},${endCoords.lon}&dirflg=d`
+  // Waze's link format takes a destination only: it navigates from the phone's current position
+  const wazeUrl   = `https://waze.com/ul?ll=${endCoords.lat},${endCoords.lon}&navigate=yes`
 
   return (
     <div className="map-card">
+      {/* map-canvas anchors the status pill and credit to the map itself, not the buttons below it */}
+      <div className="map-canvas">
       <MapContainer
         center={startPos}
         zoom={8}
@@ -114,20 +118,28 @@ export default function RouteMap({ startCoords, endCoords, geometry, status }) {
       <div className="map-attribution">
         <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
       </div>
+      </div>
 
-      <div className="map-nav-btns">
+      <div className="map-nav-btns" role="group" aria-label="Öppna rutten i en kartapp">
+        <a className="map-nav-btn map-nav-apple" href={appleUrl} target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
+          </svg>
+          Apple Maps
+        </a>
         <a className="map-nav-btn map-nav-google" href={googleUrl} target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>
             <circle cx="12" cy="9" r="2.5" fill="white"/>
           </svg>
           Google Maps
         </a>
-        <a className="map-nav-btn map-nav-apple" href={appleUrl} target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
+        <a className="map-nav-btn map-nav-waze" href={wazeUrl} target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#33CCFF"/>
+            <circle cx="12" cy="9" r="2.5" fill="white"/>
           </svg>
-          Apple Maps
+          Waze
         </a>
       </div>
     </div>
