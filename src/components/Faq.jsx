@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { FAQ_ITEMS } from '../content/faq'
+
 
 /* ── FAQ component ─────────────────────────────────────── */
-export default function FAQ() {
+export default function FAQ({ items }) {
   const [openIdx, setOpenIdx] = useState(null)
   const toggle = i => setOpenIdx(prev => (prev === i ? null : i))
 
@@ -11,9 +11,9 @@ export default function FAQ() {
       <div className="card faq-card">
         <h2 className="faq-card-title">Vanliga frågor</h2>
         <div className="faq-list">
-          {FAQ_ITEMS.map((item, i) => {
+          {items.map((item, i) => {
             const isOpen = openIdx === i
-            const isLast = i === FAQ_ITEMS.length - 1
+            const isLast = i === items.length - 1
             return (
               <div key={i} className={`faq-item${isOpen ? ' open' : ''}${isLast ? ' last' : ''}`}>
                 <button className="faq-q" onClick={() => toggle(i)} aria-expanded={isOpen}>

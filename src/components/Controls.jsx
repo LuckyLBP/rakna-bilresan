@@ -22,7 +22,7 @@ export function NumInput({ id, value, onChange }) {
       value={text}
       onChange={e => {
         const t = e.target.value
-        if (!/^\d*[.,]?\d*$/.test(t)) return
+        if (t.length > 10 || !/^\d*[.,]?\d*$/.test(t)) return
         setText(t)
         const n = parseNum(t)
         onChange(Number.isFinite(n) ? n : 0)
@@ -73,7 +73,7 @@ export function RoundTripToggle({ value, onChange }) {
         <div className="toggle-icon-box" aria-hidden="true">🔄</div>
         <div>
           <div className="toggle-title">Tur &amp; retur</div>
-          <div className="toggle-desc">Dubblar distans och kostnad</div>
+          <div className="toggle-desc">Dubblar sträckan och energiåtgången</div>
         </div>
       </div>
       <div className="toggle-pill" aria-hidden="true" />

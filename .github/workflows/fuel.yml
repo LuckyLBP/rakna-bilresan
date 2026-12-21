@@ -1,0 +1,35 @@
+name: Update Swedish fuel prices
+on:
+  schedule:
+    - cron: '17 17 * * 4,5,1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: weekly-swedish-fuel
+jobs:
+  prices:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -B -m unittest discover -s test
+      - run: python3 scripts/fuel_prices.py
+      - id: check
+        run: |
+          if ! git diff --quiet -- src/content/fuel.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.changed
+        with:
+          node-version: 24
+      - if: steps.check.outputs.changed
+        run: |
+          npm ci
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/fuel.json
+          git commit -m "Update Swedish fuel prices from EU Weekly Oil Bulletin"
+          git push origin HEAD:main

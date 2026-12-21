@@ -4,8 +4,9 @@ export const parseNum = str => parseFloat(String(str).replace(',', '.'))
 export const fmtDec  = (n, d = 1) => new Intl.NumberFormat('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n)
 
 export function fmtTime(sec) {
-  const h = Math.floor(sec / 3600)
-  const m = Math.round((sec % 3600) / 60)
+  const minutes = Math.round(sec / 60)
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
   if (h === 0) return `${m} min`
   if (m === 0) return `${h} tim`
   return `${h} tim ${m} min`

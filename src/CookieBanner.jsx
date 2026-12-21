@@ -12,7 +12,8 @@ export default function CookieBanner() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const choice = localStorage.getItem(STORAGE_KEY)
+    let choice
+    try { choice = localStorage.getItem(STORAGE_KEY) } catch { return }
     if (choice === 'granted') {
       grantConsent()
     } else if (!choice) {
@@ -37,7 +38,7 @@ export default function CookieBanner() {
     <div className="cookie-bar" role="dialog" aria-label="Cookie-inställningar">
       <p className="cookie-text">
         Vi använder cookies för att förstå hur sajten används (Google Analytics).
-        Ingen data säljs eller delas.
+        Du kan använda kalkylatorn även om du nekar.
       </p>
       <div className="cookie-actions">
         <button className="cookie-btn cookie-btn-decline" onClick={decline}>

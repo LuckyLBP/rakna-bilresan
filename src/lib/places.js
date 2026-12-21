@@ -77,13 +77,15 @@ async function searchPhoton(q, limit, signal) {
 
 // For text typed without picking a suggestion: the fast service first, Photon as fallback
 export async function geocodeQuery(q) {
-  let [hit] = await searchPlacesFast(q).catch(() => [])
-  if (!hit) [hit] = await searchPlaces(q, 1)
+  let [hit] = await searchPlacesFast(q, AbortSignal.timeout(6000)).catch(() => [])
+  if (!hit) [hit] = await searchPlaces(q, 1, AbortSignal.timeout(8000))
   return hit ? { lat: +hit.lat, lon: +hit.lon } : null
 }
 
 // OSRM public demo server: real driving distance, time and geometry
 export async function fetchRoute(from, to, signal) {
+  const timeout = AbortSignal.timeout(12000)
+  signal = signal ? AbortSignal.any([signal,timeout]) : timeout
   const res  = await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`, { signal })
   const data = await res.json()
   if (data.code !== 'Ok' || !data.routes?.length) return null

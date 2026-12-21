@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 import { MapContainer, Polyline, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
 
@@ -12,7 +12,7 @@ L.Icon.Default.mergeOptions({
 })
 
 // OpenFreeMap Positron vector basemap – free, no API key
-function BaseMap() {
+function BaseMap({onFailure}) {
   const map = useMap()
   useEffect(() => {
     let layer, cancelled = false
@@ -29,7 +29,10 @@ function BaseMap() {
       layer = maplibreGL({ style: 'https://tiles.openfreemap.org/styles/positron' }).addTo(map)
       // Show Swedish place names (falls back to the local name)
       const ml = layer.getMaplibreMap()
+      ml.on('error', () => { if (!cancelled && !ml.isStyleLoaded()) onFailure(true) })
       ml.once('load', () => {
+        if (cancelled) return
+        onFailure(false)
         for (const l of ml.getStyle().layers) {
           const field = l.layout?.['text-field']
           if (field && JSON.stringify(field).includes('"name')) {
@@ -37,12 +40,12 @@ function BaseMap() {
           }
         }
       })
-    })
+    }).catch(() => { if (!cancelled) onFailure(true) })
     return () => {
       cancelled = true
       if (layer) map.removeLayer(layer)
     }
-  }, [map])
+  }, [map,onFailure])
   return null
 }
 
@@ -74,6 +77,7 @@ function FitBounds({ start, end }) {
 
 /* ── RouteMap ──────────────────────────────────────────── */
 export default function RouteMap({ startCoords, endCoords, geometry, status }) {
+  const [unavailable, setUnavailable] = useState(false)
   const startPos = useMemo(
     () => [startCoords.lat, startCoords.lon],
     [startCoords.lat, startCoords.lon]
@@ -87,11 +91,6 @@ export default function RouteMap({ startCoords, endCoords, geometry, status }) {
     [geometry]
   )
 
-  const googleUrl = `https://www.google.com/maps/dir/?api=1&origin=${startCoords.lat},${startCoords.lon}&destination=${endCoords.lat},${endCoords.lon}&travelmode=driving`
-  const appleUrl  = `https://maps.apple.com/?saddr=${startCoords.lat},${startCoords.lon}&daddr=${endCoords.lat},${endCoords.lon}&dirflg=d`
-  // Waze's link format takes a destination only: it navigates from the phone's current position
-  const wazeUrl   = `https://waze.com/ul?ll=${endCoords.lat},${endCoords.lon}&navigate=yes`
-
   return (
     <div className="map-card">
       {/* map-canvas anchors the status pill and credit to the map itself, not the buttons below it */}
@@ -102,7 +101,7 @@ export default function RouteMap({ startCoords, endCoords, geometry, status }) {
         zoomControl={true}
         attributionControl={false}
       >
-        <BaseMap />
+        <BaseMap onFailure={setUnavailable} />
         {routePositions && (
           <Polyline
             positions={routePositions}
@@ -113,34 +112,12 @@ export default function RouteMap({ startCoords, endCoords, geometry, status }) {
         <Marker position={endPos}   icon={endIcon}   />
         <FitBounds start={startPos} end={endPos} />
       </MapContainer>
+      {unavailable && status === 'idle' && <div className="map-status map-status-err" role="status">Kartbakgrunden saknas. Kontrollera rutten i en kartapp.</div>}
       {status === 'loading' && <div className="map-status" role="status">Hämtar rutt…</div>}
-      {status === 'error' && <div className="map-status map-status-err" role="status">Kunde inte visa rutten just nu. Du kan ändå beräkna kostnaden.</div>}
+      {status === 'error' && <div className="map-status map-status-err" role="status">Kunde inte visa rutten. Prova igen eller ange sträckan själv.</div>}
       <div className="map-attribution">
         <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
       </div>
-      </div>
-
-      <div className="map-nav-btns" role="group" aria-label="Öppna rutten i en kartapp">
-        <a className="map-nav-btn map-nav-apple" href={appleUrl} target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
-          </svg>
-          Apple Maps
-        </a>
-        <a className="map-nav-btn map-nav-google" href={googleUrl} target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>
-            <circle cx="12" cy="9" r="2.5" fill="white"/>
-          </svg>
-          Google Maps
-        </a>
-        <a className="map-nav-btn map-nav-waze" href={wazeUrl} target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#33CCFF"/>
-            <circle cx="12" cy="9" r="2.5" fill="white"/>
-          </svg>
-          Waze
-        </a>
       </div>
     </div>
   )

@@ -1,28 +1,22 @@
-// Single source for the FAQ: used by the React app and injected as
-// static HTML + FAQPage JSON-LD at build time (see vite.config.js).
 export const FAQ_ITEMS = [
   {
-    q: 'Hur mycket kostar det att köra bil i Sverige?',
-    a: 'Det beror på biltyp och bränslepris. En genomsnittlig bensinbil kostar ungefär 14–17 kr per mil, diesel är något billigare och elbil kostar typiskt 4–6 kr per mil. Ange din start och destination i kalkylatorn så får du ett exakt svar baserat på din bil.',
+    q: 'Hur räknar jag ut bränslekostnaden?',
+    a: 'Multiplicera antalet mil med liter per mil och priset per liter. För 20 mil med 0,7 liter per mil och 18 kr per liter blir det 20 × 0,7 × 18 = 252 kr. I kalkylatorn anger du 7 liter per 100 km.',
   },
   {
-    q: 'Hur beräknar jag bränslekostnaden för min resa?',
-    a: 'Ange startort, destination och ditt aktuella bränslepris — kalkylatorn hämtar den verkliga vägdistansen och räknar ut vad resan kostar. Du kan också justera förbrukningen om du vet hur mycket just din bil drar.',
+    q: 'Vad ingår i resans pris?',
+    a: 'Vi räknar på bensin, diesel eller el och de avgifter du själv lägger till. Priserna är exempel. Byt till ditt eget pris och bilens verkliga förbrukning. Försäkring, slitage och värdeminskning ingår inte.',
   },
   {
-    q: 'Hur mycket kostar det att köra Stockholm–Göteborg?',
-    a: 'Sträckan är ca 470 km via E4. Med en vanlig bensinbil (8,5 l/100 km, bensin 18,50 kr/l) landar bränslekostnaden på ungefär 740 kr enkel resa. Kör du elbil med 20 kWh/100 km och 2,50 kr/kWh kostar samma resa ca 235 kr.',
+    q: 'Kan jag räkna på en resa utan att ange en adress?',
+    a: 'Ja. Välj Ange sträcka och skriv in antal kilometer enkel väg. En svensk mil är tio kilometer.',
   },
   {
-    q: 'Är det billigare att köra elbil eller bensinbil på en lång resa?',
-    a: 'Elbil är oftast betydligt billigare — skillnaden kan vara 3–4 gånger lägre kostnad per mil. På en längre resa som Stockholm–Malmö (ca 620 km) sparar du typiskt 600–800 kr med elbil jämfört med bensin, beroende på elpriset.',
+    q: 'Hur delar vi på en tur och retur?',
+    a: 'Slå på Tur & retur och välj antal personer inklusive föraren. Ange alla extra avgifter för hela resan en gång. En resa på 600 kr blir 150 kr var om ni är fyra.',
   },
   {
-    q: 'Hur delar man resekostnaden om man åker flera personer?',
-    a: 'Ange antalet personer i kalkylatorn så visas kostnaden per person automatiskt. Är ni fyra som delar på en Stockholm–Göteborg-resa betalar var och en ungefär 185 kr istället för 740 kr.',
-  },
-  {
-    q: 'Kan jag räkna på tur och retur direkt?',
-    a: 'Ja — slå på "Tur & retur" i kalkylatorn så dubblas distansen och totalkostnaden direkt. Smidigt för dagsutflykter, pendling eller om du ska hämta någon.',
+    q: 'Hur räknar jag på en laddhybrid?',
+    a: 'Hybridläget utgår från bensinförbrukning. För en laddhybrid kan du räkna elsträckan som elbil och resten som bensinbil och sedan lägga ihop beloppen.',
   },
 ]
